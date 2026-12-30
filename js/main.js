@@ -1,57 +1,148 @@
-function toggleMenu() {
-    document.getElementById('mobileMenu').classList.toggle('active');
-}
+(function () {
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const waLink = (text, num = CONTACT.whatsapp) =>
+        `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+    const esc = s => String(s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function showProviders(category) {
-    const data = providers[category];
-    if (!data) return;
+    // ---------- Header / mobile menu ----------
+    const header = $('.header');
+    const menu = $('#mobileMenu');
+    const burger = $('#burger');
+    const onScroll = () => {
+        header.classList.toggle('scrolled', window.scrollY > 24);
+        $('#toTop').classList.toggle('show', window.scrollY > 700);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-    document.getElementById('modalTitle').textContent = data.title;
-    const list = document.getElementById('providersList');
-    list.innerHTML = '';
+    const setMenu = open => {
+        menu.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', open);
+        burger.innerHTML = open ? '<i class="fas fa-xmark"></i>' : '<i class="fas fa-bars"></i>';
+    };
+    burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
+    $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    data.list.forEach(provider => {
-        const stars = '⭐'.repeat(Math.floor(provider.rating));
-        const tags = provider.tags.map(t => `<span class="tag">${t}</span>`).join('');
+    // ---------- Scroll reveal ----------
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !reduce) {
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        $$('.reveal').forEach(el => io.observe(el));
+    } else {
+        $$('.reveal').forEach(el => el.classList.add('in'));
+    }
 
-        list.innerHTML += `
-        <div class="provider-card">
-            <div class="provider-top">
-                <div class="provider-avatar">${provider.initial}</div>
-                <div class="provider-info">
-                    <h3>${provider.name}</h3>
-                    <div class="provider-rating">${stars} ${provider.rating} (${provider.reviews} reviews)</div>
-                    <div class="provider-exp">🕐 ${provider.experience}</div>
+    // ---------- Counters ----------
+    const counters = $$('[data-count]');
+    const runCounter = el => {
+        const target = +el.dataset.count;
+        const suffix = el.dataset.suffix || '';
+        if (reduce) { el.textContent = target + suffix; return; }
+        const dur = 1400, start = performance.now();
+        const tick = now => {
+            const p = Math.min((now - start) / dur, 1);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    };
+    if ('IntersectionObserver' in window) {
+        const co = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { runCounter(e.target); co.unobserve(e.target); } });
+        }, { threshold: 0.6 });
+        counters.forEach(c => co.observe(c));
+    } else counters.forEach(runCounter);
+
+    // ---------- Technician modal ----------
+    const overlay = $('#modalOverlay');
+    const list = $('#providersList');
+    let lastFocus = null;
+
+    function openProviders(key) {
+        const data = providers[key];
+        if (!data) return;
+        lastFocus = document.activeElement;
+        $('#modalTitle').innerHTML = `<i class="fas ${data.icon}"></i> ${esc(data.title)}`;
+        list.innerHTML = data.list.map(p => `
+            <article class="provider-card">
+                <div class="provider-top">
+                    <div class="provider-avatar">${esc(p.name[0])}</div>
+                    <div>
+                        <h3>${esc(p.name)} <i class="fas fa-circle-check verified" title="Verified"></i></h3>
+                        <p class="provider-exp"><i class="fas fa-clock"></i> ${esc(p.experience)}</p>
+                    </div>
                 </div>
-            </div>
-            <div class="provider-tags">${tags}</div>
-            <div class="provider-actions">
-                <a href="tel:+91${provider.phone}" class="btn-call">
-                    <i class="fas fa-phone"></i> Call Now
-                </a>
-                <a href="https://wa.me/91${provider.phone}" class="btn-wa" target="_blank">
-                    <i class="fab fa-whatsapp"></i> WhatsApp
-                </a>
-            </div>
-        </div>`;
-    });
+                <p class="provider-spec">${esc(p.speciality)}</p>
+                <div class="provider-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+                <div class="provider-actions">
+                    <a class="btn btn-wa" target="_blank" rel="noopener"
+                       href="${waLink(`Namaste, mujhe ${data.title} service chahiye (Sikar).`)}">
+                       <i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a class="btn btn-call" href="tel:+${CONTACT.call2}">
+                       <i class="fas fa-phone"></i> Call</a>
+                </div>
+            </article>`).join('');
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        $('.modal-close').focus();
+    }
+    function closeModal() {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastFocus) lastFocus.focus();
+    }
+    $$('[data-provider]').forEach(btn =>
+        btn.addEventListener('click', () => openProviders(btn.dataset.provider)));
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    $('.modal-close').addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-    document.getElementById('modalOverlay').classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
+    // ---------- Preselect service from cards ----------
+    $$('[data-book]').forEach(el => el.addEventListener('click', () => {
+        const sel = $('#fService');
+        if (sel) sel.value = el.dataset.book;
+    }));
 
-function closeModal() {
-    document.getElementById('modalOverlay').classList.remove('active');
-    document.body.style.overflow = '';
-}
-
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', function(e) {
+    // ---------- Booking form -> WhatsApp ----------
+    const form = $('#bookForm');
+    form.addEventListener('submit', e => {
         e.preventDefault();
-        const t = document.querySelector(this.getAttribute('href'));
-        if (t) t.scrollIntoView({ behavior: 'smooth' });
-        document.getElementById('mobileMenu').classList.remove('active');
+        const f = new FormData(form);
+        const name = (f.get('name') || '').toString().trim();
+        const area = (f.get('area') || '').toString().trim();
+        const problem = (f.get('problem') || '').toString().trim();
+        const lines = [
+            'Namaste Sikar Home Services 🙏',
+            `Service: ${f.get('service')}`,
+            `Naam: ${name}`,
+            `Area/Colony: ${area}`,
+            `Kab chahiye: ${f.get('when')}`
+        ];
+        if (problem) lines.push(`Problem: ${problem}`);
+        if (typeof gtag === 'function') gtag('event', 'booking_whatsapp', { service: f.get('service') });
+        window.open(waLink(lines.join('\n')), '_blank', 'noopener');
     });
-});
+
+    // ---------- Coming-soon interest ----------
+    $$('[data-interest]').forEach(a => {
+        a.href = waLink(`Namaste, mujhe "${a.dataset.interest}" service ke baare mein jaankari chahiye. Kab shuru hogi?`);
+    });
+
+    // ---------- Track contact clicks ----------
+    document.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="tel:"], a[href^="https://wa.me"]');
+        if (a && typeof gtag === 'function')
+            gtag('event', a.href.startsWith('tel:') ? 'call_click' : 'whatsapp_click', { link: a.href.split('?')[0] });
+    });
+
+    $('#year').textContent = new Date().getFullYear();
+})();
