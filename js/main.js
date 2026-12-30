@@ -13,6 +13,8 @@
     const onScroll = () => {
         header.classList.toggle('scrolled', window.scrollY > 24);
         $('#toTop').classList.toggle('show', window.scrollY > 700);
+        const h = document.documentElement;
+        $('#progress').style.transform = `scaleX(${window.scrollY / Math.max(h.scrollHeight - h.clientHeight, 1)})`;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -143,6 +145,25 @@
         if (a && typeof gtag === 'function')
             gtag('event', a.href.startsWith('tel:') ? 'call_click' : 'whatsapp_click', { link: a.href.split('?')[0] });
     });
+
+    // ---------- Card tilt (desktop pointer only) ----------
+    if (window.matchMedia('(hover: hover) and (min-width: 1001px)').matches && !reduce) {
+        $$('.svc:not(.svc-cta), .why-card, .review').forEach(card => {
+            card.addEventListener('pointermove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - .5;
+                const y = (e.clientY - r.top) / r.height - .5;
+                card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+                card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+                card.style.setProperty('--mx', `${(x + .5) * 100}%`);
+                card.style.setProperty('--my', `${(y + .5) * 100}%`);
+            });
+            card.addEventListener('pointerleave', () => {
+                card.style.setProperty('--rx', '0deg');
+                card.style.setProperty('--ry', '0deg');
+            });
+        });
+    }
 
     $('#year').textContent = new Date().getFullYear();
 })();
