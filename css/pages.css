@@ -33,6 +33,18 @@
 .notfound { text-align: center; padding: 100px 0; }
 .notfound h1 { font-size: 5rem; color: var(--blue); }
 
+.rate-panel { margin-top: 28px; background: linear-gradient(180deg, #fffdf2, #fff7d6); border: 1px solid #f3e3a0; border-radius: var(--r); padding: 28px; }
+.rate-panel h2 { font-size: 1.25rem; margin-bottom: 16px; }
+.rate-panel h2 i { color: #b57a00; margin-right: 10px; }
+.rate-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.rate-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #fff; border: 1px solid #f3e3a0; border-radius: 16px; padding: 16px 18px; }
+.rate-item strong { display: block; }
+.rate-item small { color: var(--muted); }
+.rate-item .amt { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.5rem; color: #b57a00; white-space: nowrap; }
+.rate-item .amt.sm { font-size: .88rem; font-weight: 700; text-align: right; white-space: normal; max-width: 140px; }
+.rate-note { margin-top: 16px; color: #6b5a1f; font-size: .88rem; }
+.rate-note i { color: #16a34a; margin-right: 8px; }
+
 @media (max-width: 900px) {
     .page-hero-grid, .two-col { grid-template-columns: 1fr; }
     .page-ico { width: 100px; height: 100px; font-size: 2.6rem; border-radius: 28px; margin: 0; }

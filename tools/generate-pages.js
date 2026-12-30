@@ -155,6 +155,18 @@ const keyToSlug = {
     fridge: 'fridge-repair-sikar', washing: 'washing-machine-repair-sikar',
     ro: 'ro-repair-sikar', medicine: 'medicine-delivery-sikar', blood: 'blood-sample-collection-sikar'
 };
+const prices = {
+    'ac-repair-sikar': [['AC Service', '₹500+', 'Jet cleaning, filter aur general check', 500], ['AC Gas Refill', '₹1,200+', 'Gas top-up aur pressure check', 1200]],
+    'geyser-repair-sikar': [['Geyser Repair', '₹300+', 'Element, thermostat, leakage', 300]],
+    'electrician-sikar': [['Electrician Visit', '₹200+', 'MCB, fan, switch, wiring fault', 200]],
+    'plumber-sikar': [['Plumber Visit', '₹200+', 'Tap, pipe, tank, leakage', 200]],
+    'fridge-repair-sikar': [['Fridge Repair', '₹300+', 'Cooling check aur chhoti repair', 300]],
+    'washing-machine-repair-sikar': [['Washing Machine Repair', '₹300+', 'Spin, drain aur drum problem', 300]],
+    'ro-repair-sikar': [['RO Service', '₹300+', 'Servicing, filter aur membrane check', 300]],
+    'medicine-delivery-sikar': [['Delivery Charge', 'WhatsApp par puchiye', 'Order aur area ke hisaab se', 0]],
+    'blood-sample-collection-sikar': [['Sample Collection', 'Test ke hisaab se', 'WhatsApp par test ka naam bhejkar puchiye', 0]]
+};
+
 const bySlug = Object.fromEntries(services.map(s => [s.slug, s]));
 const enc = encodeURIComponent;
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -176,6 +188,11 @@ ${noindex ? '    <meta name="robots" content="noindex, follow">\n' : `    <link 
     <meta property="og:description" content="${esc(desc)}">
     <meta property="og:url" content="${SITE}${url}">
     <meta property="og:locale" content="hi_IN">
+    <meta property="og:image" content="${SITE}/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="${SITE}/og-image.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -272,6 +289,7 @@ function servicePage(s) {
         {
             '@context': 'https://schema.org', '@type': 'Service', name: s.h1, serviceType: s.name, description: s.desc,
             areaServed: { '@type': 'City', name: 'Sikar' },
+            offers: (prices[s.slug] || []).filter(p => p[3]).map(p => ({ '@type': 'Offer', name: p[0], priceCurrency: 'INR', priceSpecification: { '@type': 'PriceSpecification', minPrice: p[3], priceCurrency: 'INR' } })),
             provider: { '@type': 'LocalBusiness', name: 'Sikar Home Services', url: SITE + '/', telephone: ['+917023245600', '+919828766076'], address: { '@type': 'PostalAddress', addressLocality: 'Sikar', addressRegion: 'Rajasthan', addressCountry: 'IN' } },
             url: SITE + url
         },
@@ -332,7 +350,14 @@ ${s.problems.map(i => `                            <li><i class="fas fa-circle-e
                         </ul>
                     </div>
                 </div>
-${s.notice ? `                <div class="notice"><i class="fas fa-circle-info"></i><span>${esc(s.notice)}</span></div>\n` : ''}            </div>
+${s.notice ? `                <div class="notice"><i class="fas fa-circle-info"></i><span>${esc(s.notice)}</span></div>\n` : ''}                <div class="rate-panel">
+                    <h2><i class="fas fa-indian-rupee-sign"></i> Sikar Mein Standard Rate</h2>
+                    <div class="rate-list">
+${(prices[s.slug] || []).map(p => `                        <div class="rate-item"><div><strong>${esc(p[0])}</strong><small>${esc(p[2])}</small></div><span class="${p[3] ? 'amt' : 'amt sm'}">${esc(p[1])}</span></div>`).join('\n')}
+                    </div>
+                    <p class="rate-note"><i class="fas fa-shield-halved"></i> Yeh starting price hai. Final rate technician kaam dekhkar, kaam se pehle batata hai. Spare parts (agar lagein) alag se.</p>
+                </div>
+            </div>
         </section>
 
         <section class="section why" style="padding-top:70px">

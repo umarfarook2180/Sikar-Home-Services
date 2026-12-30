@@ -118,12 +118,9 @@
     const qService = new URLSearchParams(location.search).get('service');
     if (fService && qService) fService.value = qService;
 
-    // ---------- Booking form (Netlify Forms) + WhatsApp option ----------
+    // ---------- Booking form: opens WhatsApp, saves a silent copy to Netlify Forms ----------
     const form = $('#bookForm');
     if (form) {
-        const status = $('#formStatus');
-        const submitBtn = $('#submitBtn');
-        const say = (msg, ok) => { status.textContent = msg; status.className = 'form-status ' + (ok ? 'ok' : 'err'); };
         const data = () => Object.fromEntries(new FormData(form).entries());
         const waText = d => [
             'Namaste Sikar Home Services 🙏',
@@ -135,31 +132,16 @@
             d.problem ? `Problem: ${d.problem}` : ''
         ].filter(Boolean).join('\n');
 
-        form.addEventListener('submit', async e => {
+        form.addEventListener('submit', e => {
             e.preventDefault();
             const d = data();
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Bhej rahe hain...';
-            try {
-                const res = await fetch('/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams(d).toString()
-                });
-                if (!res.ok) throw new Error(res.status);
-                if (typeof gtag === 'function') gtag('event', 'generate_lead', { service: d.service });
-                window.location.href = '/thank-you/';
-            } catch (err) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Booking Bhejein';
-                say('Form nahi gaya. Kripya neeche "WhatsApp par bhejein" dabayein ya 70232 45600 par call karein.', false);
-            }
-        });
-
-        $('#waFormBtn').addEventListener('click', () => {
-            if (!form.reportValidity()) return;
-            const d = data();
-            if (typeof gtag === 'function') gtag('event', 'booking_whatsapp', { service: d.service });
+            fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(d).toString(),
+                keepalive: true
+            }).catch(() => { });
+            if (typeof gtag === 'function') gtag('event', 'generate_lead', { service: d.service });
             window.open(waLink(waText(d)), '_blank', 'noopener');
         });
     }
