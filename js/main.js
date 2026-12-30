@@ -104,40 +104,65 @@
     }
     $$('[data-provider]').forEach(btn =>
         btn.addEventListener('click', () => openProviders(btn.dataset.provider)));
-    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-    $('.modal-close').addEventListener('click', closeModal);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    if (overlay) {
+        overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+        $('.modal-close').addEventListener('click', closeModal);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    }
 
-    // ---------- Preselect service from cards ----------
+    // ---------- Preselect service (cards, ?service= from service pages) ----------
+    const fService = $('#fService');
     $$('[data-book]').forEach(el => el.addEventListener('click', () => {
-        const sel = $('#fService');
-        if (sel) sel.value = el.dataset.book;
+        if (fService) fService.value = el.dataset.book;
     }));
+    const qService = new URLSearchParams(location.search).get('service');
+    if (fService && qService) fService.value = qService;
 
-    // ---------- Booking form -> WhatsApp ----------
+    // ---------- Booking form (Netlify Forms) + WhatsApp option ----------
     const form = $('#bookForm');
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-        const f = new FormData(form);
-        const name = (f.get('name') || '').toString().trim();
-        const area = (f.get('area') || '').toString().trim();
-        const problem = (f.get('problem') || '').toString().trim();
-        const lines = [
+    if (form) {
+        const status = $('#formStatus');
+        const submitBtn = $('#submitBtn');
+        const say = (msg, ok) => { status.textContent = msg; status.className = 'form-status ' + (ok ? 'ok' : 'err'); };
+        const data = () => Object.fromEntries(new FormData(form).entries());
+        const waText = d => [
             'Namaste Sikar Home Services 🙏',
-            `Service: ${f.get('service')}`,
-            `Naam: ${name}`,
-            `Area/Colony: ${area}`,
-            `Kab chahiye: ${f.get('when')}`
-        ];
-        if (problem) lines.push(`Problem: ${problem}`);
-        if (typeof gtag === 'function') gtag('event', 'booking_whatsapp', { service: f.get('service') });
-        window.open(waLink(lines.join('\n')), '_blank', 'noopener');
-    });
+            `Service: ${d.service}`,
+            `Naam: ${d.name}`,
+            d.phone ? `Mobile: ${d.phone}` : '',
+            `Area/Colony: ${d.area}`,
+            `Kab chahiye: ${d.when}`,
+            d.problem ? `Problem: ${d.problem}` : ''
+        ].filter(Boolean).join('\n');
 
-    // ---------- Coming-soon interest ----------
-    $$('[data-interest]').forEach(a => {
-        a.href = waLink(`Namaste, mujhe "${a.dataset.interest}" service ke baare mein jaankari chahiye. Kab shuru hogi?`);
-    });
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const d = data();
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Bhej rahe hain...';
+            try {
+                const res = await fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(d).toString()
+                });
+                if (!res.ok) throw new Error(res.status);
+                if (typeof gtag === 'function') gtag('event', 'generate_lead', { service: d.service });
+                window.location.href = '/thank-you/';
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Booking Bhejein';
+                say('Form nahi gaya. Kripya neeche "WhatsApp par bhejein" dabayein ya 70232 45600 par call karein.', false);
+            }
+        });
+
+        $('#waFormBtn').addEventListener('click', () => {
+            if (!form.reportValidity()) return;
+            const d = data();
+            if (typeof gtag === 'function') gtag('event', 'booking_whatsapp', { service: d.service });
+            window.open(waLink(waText(d)), '_blank', 'noopener');
+        });
+    }
 
     // ---------- Track contact clicks ----------
     document.addEventListener('click', e => {

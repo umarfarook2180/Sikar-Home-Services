@@ -406,3 +406,16 @@ ul { list-style: none; }
     .c3 { right: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .btn::after { display: none; } }
+
+/* ---------- Form status, honeypot, areas ---------- */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-status { text-align: center; font-size: .88rem; font-weight: 600; min-height: 0; }
+.form-status.ok { color: #15803d; }
+.form-status.err { color: #b91c1c; background: #fee2e2; padding: 10px 12px; border-radius: 12px; }
+.form .btn[disabled] { opacity: .7; cursor: wait; }
+.areas { background: #fff; }
+.area-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.area-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px; background: var(--blue-soft); color: var(--navy); font-weight: 600; font-size: .92rem; border: 1px solid #cfe0fb; }
+.area-chips i { color: var(--red); }
+.svc h3 a:hover { color: var(--blue); }
+a.link { display: inline-block; }

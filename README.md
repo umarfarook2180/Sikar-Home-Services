@@ -13,3 +13,11 @@ Numbers `js/providers.js` (`CONTACT`) aur `index.html` ke `tel:` / `wa.me` links
 ```
 python -m http.server 5174
 ```
+
+## Service pages (SEO)
+`tools/generate-pages.js` se `/<service>-sikar/` pages, `thank-you`, `404.html` aur `sitemap.xml` bante hain.
+Content badalna ho to us file mein edit karke chalayein: `node tools/generate-pages.js`
+
+## Booking form
+Netlify Forms (`name="booking"`). Submissions Netlify dashboard → Forms mein aate hain.
+Email ke liye: Netlify → Project configuration → Notifications → Form submission notifications → Add → Email.
