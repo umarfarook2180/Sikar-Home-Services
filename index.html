@@ -31,7 +31,7 @@
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=4">
 
     <script type="application/ld+json">
     {
@@ -236,6 +236,27 @@
                     Machine</span><span><i class="fas fa-droplet"></i> RO</span><span><i class="fas fa-pills"></i> Medicine Delivery</span><span><i class="fas fa-vial"></i> Blood Sample</span>
             </div>
         </div>
+
+        <!-- ============ QUICK PROBLEM PICKER ============ -->
+        <section class="picker">
+            <div class="container">
+                <div class="picker-head reveal">
+                    <h2>Kya problem hai? <span>Ek tap mein batayein</span></h2>
+                    <p>Problem par tap karein ? WhatsApp par message pehle se likha hua khulega.</p>
+                </div>
+                <div class="picker-grid reveal">
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20Geyser%20garam%20nahi%20ho%20raha%20(Sikar)"><i class="fas fa-fire-flame-curved"></i><span>Geyser garam nahi ho raha</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20AC%20thanda%20nahi%20kar%20raha%20(Sikar)"><i class="fas fa-snowflake"></i><span>AC thanda nahi kar raha</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20MCB%20bar-bar%20trip%20ho%20raha%20hai%20(Sikar)"><i class="fas fa-bolt"></i><span>MCB bar-bar trip ho raha hai</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20Tap%20%2F%20pipe%20se%20paani%20leak%20ho%20raha%20hai%20(Sikar)"><i class="fas fa-wrench"></i><span>Tap / pipe se paani leak ho raha hai</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20RO%20ka%20paani%20kam%20ya%20kharab%20aa%20raha%20hai%20(Sikar)"><i class="fas fa-droplet"></i><span>RO ka paani kam ya kharab aa raha hai</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20Fridge%20cooling%20nahi%20kar%20raha%20(Sikar)"><i class="fas fa-temperature-low"></i><span>Fridge cooling nahi kar raha</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20Washing%20machine%20spin%20nahi%20ho%20rahi%20(Sikar)"><i class="fas fa-soap"></i><span>Washing machine spin nahi ho rahi</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20Dawai%20ghar%20mangwani%20hai%20(Sikar)"><i class="fas fa-pills"></i><span>Dawai ghar mangwani hai</span><em class="fab fa-whatsapp"></em></a>
+                    <a class="prob" target="_blank" rel="noopener" href="https://wa.me/917023245600?text=Namaste%20Sikar%20Home%20Services%2C%20mujhe%20madad%20chahiye%3A%20Ghar%20par%20blood%20test%20karwana%20hai%20(Sikar)"><i class="fas fa-vial"></i><span>Ghar par blood test karwana hai</span><em class="fab fa-whatsapp"></em></a>
+                </div>
+            </div>
+        </section>
 
         <!-- ============ SERVICES ============ -->
         <section class="section" id="services">
@@ -453,7 +474,7 @@
                 <form class="form reveal" id="bookForm" name="booking" method="POST"
                     data-netlify="true" netlify-honeypot="bot-field">
                     <input type="hidden" name="form-name" value="booking">
-                    <p class="hp" aria-hidden="true"><label>Isse khaali chhodein <input name="bot-field"
+                    <p class="hp" hidden aria-hidden="true"><label>Isse khaali chhodein <input name="bot-field"
                                 tabindex="-1" autocomplete="off"></label></p>
                     <label>Service
                         <select name="service" id="fService" required>
@@ -805,8 +826,8 @@
             rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
     </div>
 
-    <script src="js/providers.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/providers.js?v=4"></script>
+    <script src="js/main.js?v=4"></script>
 </body>
 
 </html>
