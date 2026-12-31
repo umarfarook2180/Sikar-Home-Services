@@ -197,8 +197,8 @@ ${noindex ? '    <meta name="robots" content="noindex, follow">\n' : `    <link 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css?v=4">
-    <link rel="stylesheet" href="/css/pages.css?v=4">
+    <link rel="stylesheet" href="/css/style.css?v=6">
+    <link rel="stylesheet" href="/css/pages.css?v=6">
 ${schema.map(s => `    <script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n')}
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X0ERL8ER9X"></script>
     <script>
@@ -275,8 +275,8 @@ ${services.map(s => `                <a href="/${s.slug}/">${s.name} Sikar</a>`)
         <a href="tel:+917023245600" class="bb-call"><i class="fas fa-phone"></i> Call Karein</a>
         <a href="https://wa.me/${WA}?text=Namaste%20Sikar%20Home%20Services" class="bb-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
     </div>
-    <script src="/js/providers.js?v=4"></script>
-    <script src="/js/main.js?v=4"></script>
+    <script src="/js/providers.js?v=6"></script>
+    <script src="/js/main.js?v=6"></script>
 </body>
 
 </html>
